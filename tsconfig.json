@@ -31,6 +31,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-, "src/components/ui/accordion.jsx", "src/app/admin/menu/page.jsx", "src/app/account/dashboard/page.jsx", "src/app/login/page.jsx", "src/app/login/page.jsx", "src/app/admin/rooms/page.jsx"  ],
+, "src/components/ui/accordion.jsx", "src/app/admin/menu/page.jsx", "src/app/account/dashboard/page.jsx", "src/app/login/page.jsx", "src/app/login/page.jsx", "src/app/admin/rooms/page.jsx", "src/components/ui/alert-dialog.jsx"  ],
   "exclude": ["node_modules"]
 }

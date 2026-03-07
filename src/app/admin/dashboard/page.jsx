@@ -81,7 +81,10 @@ export default function AdminDashboard() {
           <CardContent>
             <div className="text-2xl font-bold">{stats.todayOrders}</div>
             <p className="text-xs text-muted-foreground">
-              Avg: Rs. {stats.todayOrders > 0 ? Math.round(stats.todaySales / stats.todayOrders).toLocaleString() : 0}
+              Avg: Rs.{" "}
+              {stats.todayOrders > 0
+                ? Math.round(stats.todaySales / stats.todayOrders).toLocaleString()
+                : 0}
             </p>
           </CardContent>
         </Card>
@@ -146,17 +149,23 @@ export default function AdminDashboard() {
             <CardTitle className="text-sm font-medium">Available Tables</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">{stats.availableTables}</div>
+            <div className="text-2xl font-bold text-green-600">
+              {stats.availableTables}
+            </div>
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Occupied Tables</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600">{stats.occupiedTables}</div>
+            <div className="text-2xl font-bold text-orange-600">
+              {stats.occupiedTables}
+            </div>
           </CardContent>
         </Card>
+
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Total Tables</CardTitle>
@@ -180,7 +189,10 @@ export default function AdminDashboard() {
             ) : (
               <div className="space-y-3">
                 {stats.recentOrders.map((order) => (
-                  <div key={order.id} className="flex items-center justify-between">
+                  <div
+                    key={order.id}
+                    className="flex items-center justify-between"
+                  >
                     <div className="flex items-center gap-3">
                       <div>
                         <p className="font-medium">{order.orderNumber}</p>
@@ -189,13 +201,22 @@ export default function AdminDashboard() {
                         </p>
                       </div>
                     </div>
+
                     <div className="text-right">
-                      <p className="font-medium">Rs. {order.total.toLocaleString()}</p>
-                      <Badge variant={
-                        order.status === "completed" ? "default" :
-                        order.status === "preparing" ? "secondary" :
-                        "outline"
-                      } className="text-xs">
+                      <p className="font-medium">
+                        Rs. {order.total.toLocaleString()}
+                      </p>
+
+                      <Badge
+                        variant={
+                          order.status === "completed"
+                            ? "default"
+                            : order.status === "preparing"
+                            ? "secondary"
+                            : "outline"
+                        }
+                        className="text-xs"
+                      >
                         {order.status}
                       </Badge>
                     </div>
@@ -211,15 +232,24 @@ export default function AdminDashboard() {
             <CardTitle>Categories</CardTitle>
             <CardDescription>Menu items by category</CardDescription>
           </CardHeader>
+
           <CardContent>
             {stats.categoryStats.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No categories defined</p>
+              <p className="text-sm text-muted-foreground">
+                No categories defined
+              </p>
             ) : (
               <div className="space-y-3">
                 {stats.categoryStats.map((category) => (
-                  <div key={category.id} className="flex items-center justify-between">
+                  <div
+                    key={category.id}
+                    className="flex items-center justify-between"
+                  >
                     <span className="font-medium">{category.name}</span>
-                    <Badge variant="secondary">{category.itemCount} items</Badge>
+
+                    <Badge variant="secondary">
+                      {category.itemCount} items
+                    </Badge>
                   </div>
                 ))}
               </div>
