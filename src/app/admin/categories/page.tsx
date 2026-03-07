@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "convex/_generated/api";
+import { Id } from "convex/_generated/dataModel";
 import { Plus, Pencil, Trash2, Search, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,13 +30,21 @@ import { Badge } from "@/components/ui/badge";
 import { DeleteDialog } from "@/components/ui/delete-dialog";
 import { toast } from "sonner";
 
+interface Category {
+  _id: Id<"categories">;
+  name: string;
+  description?: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
 export default function CategoriesPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [editingCategory, setEditingCategory] = useState(null);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [categoryToDelete, setCategoryToDelete] = useState(null);
+  const [categoryToDelete, setCategoryToDelete] = useState<Id<"categories"> | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     description: "",
@@ -59,7 +68,7 @@ export default function CategoriesPage() {
     setEditingCategory(null);
   };
 
-  const handleOpenDialog = (category) => {
+  const handleOpenDialog = (category?: Category) => {
     if (category) {
       setEditingCategory(category);
       setFormData({
@@ -74,7 +83,7 @@ export default function CategoriesPage() {
     setIsDialogOpen(true);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
@@ -106,7 +115,7 @@ export default function CategoriesPage() {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: Id<"categories">) => {
     setCategoryToDelete(id);
     setDeleteDialogOpen(true);
   };

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "convex/_generated/api";
-import type { Id } from "convex/_generated/dataModel";
 import {
   Card,
   CardContent,
@@ -76,21 +75,9 @@ export default function PayrollPage() {
   const [activeTab, setActiveTab] = useState("current");
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
   const [showPayDialog, setShowPayDialog] = useState(false);
-  const [selectedPayroll, setSelectedPayroll] = useState<{
-    _id: Id<"payroll">;
-    staffName: string;
-    staffPosition: string;
-    staffDepartment: string;
-    baseSalary: number;
-    allowances: number;
-    deductions: number;
-    netPay: number;
-    status: string;
-    paidAt?: number;
-    month: number;
-  } | null>(null);
+  const [selectedPayroll, setSelectedPayroll] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [filterMonth, setFilterMonth] = useState(new Date().getMonth() + 1); // 1-12
+  const [filterMonth, setFilterMonth] = useState(new Date().getMonth() + 1);
   const [filterYear, setFilterYear] = useState(new Date().getFullYear());
 
   const [generateFormData, setGenerateFormData] = useState({
@@ -98,8 +85,7 @@ export default function PayrollPage() {
     year: new Date().getFullYear(),
   });
 
-  // Real Convex queries
-  const currentMonth = filterYear * 100 + filterMonth; // YYYYMM format
+  const currentMonth = filterYear * 100 + filterMonth;
   const payrolls = useQuery(api.payroll.getByMonth, { month: currentMonth });
   const summary = useQuery(api.payroll.getSummary, { month: currentMonth });
   const generatePayroll = useMutation(api.payroll.generateForMonth);
@@ -154,7 +140,7 @@ export default function PayrollPage() {
     }
   };
 
-  const getStatusBadge = (status: string) => {
+  const getStatusBadge = (status) => {
     switch (status) {
       case "paid":
         return (
@@ -180,7 +166,7 @@ export default function PayrollPage() {
     }
   };
 
-  const getInitials = (name: string) => {
+  const getInitials = (name) => {
     return name
       .split(" ")
       .map((n) => n[0])
@@ -189,7 +175,7 @@ export default function PayrollPage() {
       .slice(0, 2);
   };
 
-  const getMonthName = (month: number) => {
+  const getMonthName = (month) => {
     return MONTHS.find((m) => m.value === month)?.label || String(month);
   };
 
@@ -216,7 +202,6 @@ export default function PayrollPage() {
         </div>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardHeader className="pb-2">
@@ -279,7 +264,6 @@ export default function PayrollPage() {
         </Card>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="pt-6">
           <div className="flex items-center gap-4">
@@ -324,7 +308,6 @@ export default function PayrollPage() {
         </CardContent>
       </Card>
 
-      {/* Payroll Table */}
       <Card>
         <CardHeader>
           <CardTitle>Payroll List</CardTitle>
@@ -351,82 +334,81 @@ export default function PayrollPage() {
               ))}
             </div>
           ) : payrolls && payrolls.length > 0 ? (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Staff</TableHead>
-                <TableHead className="text-right">Base Salary</TableHead>
-                <TableHead className="text-right">Allowances</TableHead>
-                <TableHead className="text-right">Deductions</TableHead>
-                <TableHead className="text-right">Net Pay</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="w-[100px]"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {payrolls.map((payroll) => (
-                <TableRow key={payroll._id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar>
-                        <AvatarFallback>
-                          {getInitials(payroll.staffName)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <span className="font-medium">{payroll.staffName}</span>
-                        {payroll.staffPosition && (
-                          <p className="text-xs text-muted-foreground">{payroll.staffPosition}</p>
-                        )}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    Rs. {payroll.baseSalary.toLocaleString()}
-                  </TableCell>
-                  <TableCell className="text-right text-green-600">
-                    + Rs. {payroll.allowances.toLocaleString()}
-                  </TableCell>
-                  <TableCell className="text-right text-red-600">
-                    - Rs. {payroll.deductions.toLocaleString()}
-                  </TableCell>
-                  <TableCell className="text-right font-bold">
-                    Rs. {payroll.netPay.toLocaleString()}
-                  </TableCell>
-                  <TableCell>{getStatusBadge(payroll.status)}</TableCell>
-                  <TableCell>
-                    {payroll.status !== "paid" && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedPayroll(payroll);
-                          setShowPayDialog(true);
-                        }}
-                      >
-                        Pay
-                      </Button>
-                    )}
-                    {payroll.status === "paid" && payroll.paidAt && (
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(payroll.paidAt).toLocaleDateString()}
-                      </span>
-                    )}
-                  </TableCell>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Staff</TableHead>
+                  <TableHead className="text-right">Base Salary</TableHead>
+                  <TableHead className="text-right">Allowances</TableHead>
+                  <TableHead className="text-right">Deductions</TableHead>
+                  <TableHead className="text-right">Net Pay</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="w-[100px]"></TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {payrolls.map((payroll) => (
+                  <TableRow key={payroll._id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar>
+                          <AvatarFallback>
+                            {getInitials(payroll.staffName)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <span className="font-medium">{payroll.staffName}</span>
+                          {payroll.staffPosition && (
+                            <p className="text-xs text-muted-foreground">{payroll.staffPosition}</p>
+                          )}
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      Rs. {payroll.baseSalary.toLocaleString()}
+                    </TableCell>
+                    <TableCell className="text-right text-green-600">
+                      + Rs. {payroll.allowances.toLocaleString()}
+                    </TableCell>
+                    <TableCell className="text-right text-red-600">
+                      - Rs. {payroll.deductions.toLocaleString()}
+                    </TableCell>
+                    <TableCell className="text-right font-bold">
+                      Rs. {payroll.netPay.toLocaleString()}
+                    </TableCell>
+                    <TableCell>{getStatusBadge(payroll.status)}</TableCell>
+                    <TableCell>
+                      {payroll.status !== "paid" && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedPayroll(payroll);
+                            setShowPayDialog(true);
+                          }}
+                        >
+                          Pay
+                        </Button>
+                      )}
+                      {payroll.status === "paid" && payroll.paidAt && (
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(payroll.paidAt).toLocaleDateString()}
+                        </span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           ) : (
             <div className="text-center py-8 text-muted-foreground">
               <p>No payroll records for this period.</p>
-              <p className="text-sm">Click "Generate Payroll" to create payroll entries for active staff.</p>
+              <p className="text-sm">Click &quot;Generate Payroll&quot; to create payroll entries for active staff.</p>
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Generate Payroll Dialog */}
       <Dialog open={showGenerateDialog} onOpenChange={setShowGenerateDialog}>
         <DialogContent>
           <DialogHeader>
@@ -511,7 +493,6 @@ export default function PayrollPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Pay Dialog */}
       <Dialog open={showPayDialog} onOpenChange={setShowPayDialog}>
         <DialogContent>
           <DialogHeader>
